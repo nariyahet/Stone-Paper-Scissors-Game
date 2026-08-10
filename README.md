@@ -4,7 +4,7 @@ A fun and responsive **Rock Paper Scissors game** built using **HTML, CSS, and J
 
 ## 🚀 Live Demo
 
-**[Play the Game](https://nariyahet.github.io/Stone-Paper-Scissors-Game/)**
+**[Play the Game]( https://nariyahet.github.io/Stone-Paper-Scissors-Game/)**
 
 ## ✨ Features
 

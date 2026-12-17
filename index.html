@@ -1,65 +1,329 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="cyber">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>Rock Paper Scissors Game</title>
-
+    <title>Rock Paper Scissors // Neon Arena</title>
     <link rel="stylesheet" href="index.css" />
   </head>
 
   <body>
-    <div class="game-container">
-      <h1>Rock Paper Scissors</h1>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+    <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
 
-      <p class="subtitle">Choose your move and beat the computer!</p>
+    <main class="app-shell">
+      <div class="game-container">
+        <header class="top-bar">
+          <div class="brand-cluster">
+            <span class="brand-badge">RPS // ARENA</span>
+            <button
+              type="button"
+              id="profile-btn"
+              class="profile-chip"
+              title="Edit Player Profile"
+              aria-label="Edit Player Profile"
+            >
+              <span id="profile-avatar">⚡</span>
+              <span id="profile-name">Player 1</span>
+            </button>
+          </div>
 
-      <div class="round-info">Round: <span id="round">0</span></div>
+          <div class="toolbar-actions">
+            <button
+              type="button"
+              id="stats-btn"
+              class="icon-btn"
+              aria-label="Open Stats, Achievements and Daily Challenge"
+              title="Stats & Challenges"
+            >
+              📊 Stats
+            </button>
 
-      <div class="choices">
-        <div class="choice" id="rock">
-          <div class="emoji">🪨</div>
-          <p>Rock</p>
+            <button
+              type="button"
+              id="settings-btn"
+              class="icon-btn"
+              aria-label="Open Game Settings"
+              title="Game Settings"
+            >
+              ⚙️ Settings
+            </button>
+
+            <button
+              type="button"
+              id="sound-toggle"
+              class="icon-btn"
+              aria-label="Toggle Sound Effects"
+              aria-pressed="false"
+              title="Toggle Sound Effects"
+            >
+              🔊 Sound On
+            </button>
+
+            <button
+              type="button"
+              id="countdown-toggle"
+              class="icon-btn"
+              aria-label="Toggle 3-2-1 Countdown"
+              aria-pressed="true"
+              title="Toggle 3-2-1 Countdown"
+            >
+              ⏱️ 3-2-1 On
+            </button>
+
+            <label class="theme-picker" for="theme-select" title="Select Arena Theme">
+              <span class="toolbar-label">Theme</span>
+              <select id="theme-select" aria-label="Select Arena Theme">
+                <option value="cyber">Cyber Neon</option>
+                <option value="synthwave">Synthwave Pulse</option>
+                <option value="emerald">Emerald Matrix</option>
+                <option value="crimson">Crimson Core</option>
+              </select>
+            </label>
+
+            <button
+              type="button"
+              id="fullscreen-btn"
+              class="icon-btn"
+              aria-label="Toggle Fullscreen"
+              title="Toggle Fullscreen"
+            >
+              ⛶ Fullscreen
+            </button>
+          </div>
+        </header>
+
+        <section class="hero-header">
+          <h1>Rock Paper Scissors</h1>
+          <p class="subtitle">Choose your move and beat the computer!</p>
+          <div class="status-pills">
+            <div class="round-info">Round: <span id="round">0</span></div>
+            <div class="mode-badge" id="mode-hint">Endless Arena</div>
+            <div class="streak-badge">Streak: <span id="current-streak">0</span></div>
+            <div class="best-score">
+              Best Score: <span id="best-score">0</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="controls-deck" aria-label="Game mode and AI controls">
+          <div class="control-group">
+            <span class="control-label">Game Mode</span>
+            <div class="mode-pills" id="mode-selector" role="group" aria-label="Game Modes">
+              <button type="button" class="mode-pill active" data-mode="classic">Classic</button>
+              <button type="button" class="mode-pill" data-mode="bo3">Best of 3</button>
+              <button type="button" class="mode-pill" data-mode="bo5">Best of 5</button>
+              <button type="button" class="mode-pill" data-mode="bo10">Best of 10</button>
+              <button type="button" class="mode-pill" data-mode="challenge">Challenge</button>
+            </div>
+          </div>
+
+          <div class="control-group control-ai">
+            <label class="control-label" for="ai-select">AI Intelligence</label>
+            <select id="ai-select" class="hud-select" aria-label="AI Difficulty">
+              <option value="easy">Easy (Casual)</option>
+              <option value="medium" selected>Medium (Balanced)</option>
+              <option value="hard">Hard (Counter)</option>
+              <option value="adaptive">Adaptive (Neural)</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="score-board" aria-label="Scoreboard">
+          <div class="score score-player">
+            <span class="score-tag">PLAYER</span>
+            <p id="user-score">0</p>
+            <span>You</span>
+          </div>
+
+          <div class="vs-core">
+            <div class="vs" id="arena-countdown">VS</div>
+          </div>
+
+          <div class="score score-computer">
+            <span class="score-tag">AI CORE</span>
+            <p id="computer-score">0</p>
+            <span>Computer</span>
+          </div>
+        </section>
+
+        <section class="battle-arena" aria-label="Live Battle Arena">
+          <div class="arena-slot arena-slot-player" id="player-arena-slot">
+            <span class="arena-side-label">Your Move</span>
+            <div class="arena-emoji" id="player-pick-emoji">❔</div>
+            <span class="arena-move-name" id="player-pick-label">Ready</span>
+          </div>
+
+          <div class="arena-divider">⚡</div>
+
+          <div class="arena-slot arena-slot-ai" id="ai-arena-slot">
+            <span class="arena-side-label">AI Move</span>
+            <div class="arena-emoji" id="ai-pick-emoji">🤖</div>
+            <span class="arena-move-name" id="ai-pick-label">Waiting</span>
+          </div>
+        </section>
+
+        <section class="choices" aria-label="Choose your move">
+          <div
+            class="choice"
+            id="rock"
+            role="button"
+            tabindex="0"
+            aria-label="Choose Rock (Shortcut R or 1)"
+          >
+            <span class="key-hint">R</span>
+            <div class="emoji">🪨</div>
+            <p>Rock</p>
+            <span class="beats-hint">Beats Scissors</span>
+          </div>
+
+          <div
+            class="choice"
+            id="paper"
+            role="button"
+            tabindex="0"
+            aria-label="Choose Paper (Shortcut P or 2)"
+          >
+            <span class="key-hint">P</span>
+            <div class="emoji">📄</div>
+            <p>Paper</p>
+            <span class="beats-hint">Beats Rock</span>
+          </div>
+
+          <div
+            class="choice"
+            id="scissors"
+            role="button"
+            tabindex="0"
+            aria-label="Choose Scissors (Shortcut S or 3)"
+          >
+            <span class="key-hint">S</span>
+            <div class="emoji">✂️</div>
+            <p>Scissors</p>
+            <span class="beats-hint">Beats Paper</span>
+          </div>
+        </section>
+
+        <div class="msg-container">
+          <p id="msg" role="status" aria-live="polite">Choose your move!</p>
         </div>
 
-        <div class="choice" id="paper">
-          <div class="emoji">📄</div>
-          <p>Paper</p>
+        <footer class="action-footer">
+          <button type="button" id="new-match-btn" class="primary-btn hidden">Play Again</button>
+          <button type="button" id="reset-btn">Reset Game</button>
+        </footer>
+      </div>
+    </main>
+
+    <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- Stats, Achievements, Daily Challenge & History Modal -->
+    <div id="stats-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 id="stats-modal-title">Player Command Center</h2>
+          <button type="button" class="modal-close" data-close-modal="stats-modal" aria-label="Close Stats">✕</button>
         </div>
 
-        <div class="choice" id="scissors">
-          <div class="emoji">✂️</div>
-          <p>Scissors</p>
+        <div class="modal-body">
+          <section class="modal-section">
+            <h3>Lifetime Statistics</h3>
+            <div class="stats-grid">
+              <div class="stat-card"><span class="stat-label">Total Games</span><strong id="stat-total">0</strong></div>
+              <div class="stat-card"><span class="stat-label">Wins</span><strong id="stat-wins">0</strong></div>
+              <div class="stat-card"><span class="stat-label">Losses</span><strong id="stat-losses">0</strong></div>
+              <div class="stat-card"><span class="stat-label">Draws</span><strong id="stat-draws">0</strong></div>
+              <div class="stat-card"><span class="stat-label">Win %</span><strong id="stat-winrate">0%</strong></div>
+              <div class="stat-card"><span class="stat-label">Current Streak</span><strong id="stat-streak">0</strong></div>
+              <div class="stat-card"><span class="stat-label">Best Streak</span><strong id="stat-best-streak">0</strong></div>
+            </div>
+          </section>
+
+          <section class="modal-section">
+            <h3>Daily Challenge</h3>
+            <div class="daily-card">
+              <div class="daily-top">
+                <div>
+                  <strong id="daily-title">Daily Challenge</strong>
+                  <p id="daily-desc" class="daily-desc"></p>
+                </div>
+                <span id="daily-status-badge" class="daily-status">0 / 5</span>
+              </div>
+              <div class="progress-track">
+                <div id="daily-progress-fill" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="modal-section">
+            <h3>Achievement Badges</h3>
+            <div id="achievements-grid" class="achievements-grid"></div>
+          </section>
+
+          <section class="modal-section">
+            <h3>Recent Game History</h3>
+            <div id="history-list" class="history-list"></div>
+          </section>
         </div>
       </div>
-
-      <div class="score-board">
-        <div class="score">
-          <p id="user-score">0</p>
-          <span>You</span>
-        </div>
-
-        <div class="vs">VS</div>
-
-        <div class="score">
-          <p id="computer-score">0</p>
-          <span>Computer</span>
-        </div>
-      </div>
-
-      <div class="best-score">
-        Best Score:
-        <span id="best-score">0</span>
-      </div>
-
-      <div class="msg-container">
-        <p id="msg">Choose your move!</p>
-      </div>
-
-      <button id="reset-btn">Reset Game</button>
     </div>
 
+    <!-- Settings & Profile Modal -->
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-panel modal-panel-sm">
+        <div class="modal-header">
+          <h2 id="settings-modal-title">Profile & Game Settings</h2>
+          <button type="button" class="modal-close" data-close-modal="settings-modal" aria-label="Close Settings">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <section class="modal-section">
+            <h3>Player Profile</h3>
+            <div class="setting-field">
+              <label for="profile-name-input">Commander Name</label>
+              <input id="profile-name-input" type="text" maxlength="20" placeholder="Player 1" />
+            </div>
+            <div class="setting-field">
+              <span>Avatar</span>
+              <div id="avatar-picker" class="avatar-picker">
+                <button type="button" class="avatar-option" data-avatar="⚡">⚡</button>
+                <button type="button" class="avatar-option" data-avatar="🦊">🦊</button>
+                <button type="button" class="avatar-option" data-avatar="🐉">🐉</button>
+                <button type="button" class="avatar-option" data-avatar="👾">👾</button>
+                <button type="button" class="avatar-option" data-avatar="🛡️">🛡️</button>
+                <button type="button" class="avatar-option" data-avatar="👑">👑</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="modal-section">
+            <h3>Gameplay Preferences</h3>
+            <label class="toggle-row">
+              <span>Sound Effects</span>
+              <input type="checkbox" id="setting-sound" checked />
+            </label>
+            <label class="toggle-row">
+              <span>3-2-1 Battle Countdown</span>
+              <input type="checkbox" id="setting-countdown" checked />
+            </label>
+            <label class="toggle-row">
+              <span>Keyboard Shortcuts (R/P/S, 1/2/3)</span>
+              <input type="checkbox" id="setting-shortcuts" checked />
+            </label>
+          </section>
+
+          <section class="modal-section">
+            <h3>Data Management</h3>
+            <button type="button" id="clear-stats-btn" class="danger-btn">Clear Lifetime Stats</button>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script src="game-core.js"></script>
+    <script src="effects.js"></script>
     <script src="index.js"></script>
   </body>
 </html>

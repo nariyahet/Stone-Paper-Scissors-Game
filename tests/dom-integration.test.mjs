@@ -436,3 +436,29 @@ test("Review guard: Ctrl+R and shortcuts behind open modal are ignored; Escape c
   app.document.dispatch("keydown", { key: "Escape", target: { tagName: "BODY" } });
   assert.equal(app.elements["stats-modal"].classList.contains("hidden"), true);
 });
+
+test("UI regression guard: modal, toolbar, and theme CSS selectors exist and modals start hidden", () => {
+  const css = fs.readFileSync(path.join(repoDir, "index.css"), "utf8");
+  for (const selector of [
+    ".modal-backdrop",
+    ".modal-panel",
+    ".modal-close",
+    ".stats-grid",
+    ".daily-card",
+    ".achievements-grid",
+    ".history-list",
+    ".avatar-option",
+    ".toggle-row",
+    ".danger-btn",
+    ".icon-btn",
+    ".theme-picker",
+    ".hidden",
+    "--bg-modal",
+  ]) {
+    assert.ok(css.includes(selector), `Expected CSS rule/variable ${selector} in index.css`);
+  }
+
+  assert.match(html, /id="stats-modal" class="modal-backdrop hidden"/);
+  assert.match(html, /id="settings-modal" class="modal-backdrop hidden"/);
+  assert.match(html, /href="index\.css\?v=/);
+});

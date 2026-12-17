@@ -21,12 +21,14 @@ function verifyStaticBuild() {
   let match;
   const checkedRefs = [];
   while ((match = refRegex.exec(html)) !== null) {
-    const ref = match[1];
-    assert.ok(!ref.startsWith("/"), `Path must be relative for GitHub Pages: ${ref}`);
-    assert.ok(!/^https?:\/\//i.test(ref), `Unexpected external asset dependency: ${ref}`);
-    const resolved = path.join(rootDir, ref);
-    assert.ok(fs.existsSync(resolved), `Missing referenced asset: ${ref}`);
-    checkedRefs.push(ref);
+    const rawRef = match[1];
+    if (rawRef.startsWith("data:")) continue;
+    assert.ok(!rawRef.startsWith("/"), `Path must be relative for GitHub Pages: ${rawRef}`);
+    assert.ok(!/^https?:\/\//i.test(rawRef), `Unexpected external asset dependency: ${rawRef}`);
+    const refPath = rawRef.split("?")[0];
+    const resolved = path.join(rootDir, refPath);
+    assert.ok(fs.existsSync(resolved), `Missing referenced asset: ${refPath}`);
+    checkedRefs.push(rawRef);
   }
 
   // Verify JS syntax for every browser script

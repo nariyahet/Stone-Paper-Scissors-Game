@@ -30,6 +30,7 @@ function verifyStaticBuild() {
     assert.ok(fs.existsSync(resolved), `Missing referenced asset: ${refPath}`);
     checkedRefs.push(rawRef);
   }
+  assert.ok(checkedRefs.includes("index.css?v=2.2.0"), "Expected index.css?v=2.2.0 cache-busted stylesheet");
 
   // Verify JS syntax for every browser script
   for (const file of jsFiles) {

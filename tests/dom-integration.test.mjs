@@ -460,5 +460,5 @@ test("UI regression guard: modal, toolbar, and theme CSS selectors exist and mod
 
   assert.match(html, /id="stats-modal" class="modal-backdrop hidden"/);
   assert.match(html, /id="settings-modal" class="modal-backdrop hidden"/);
-  assert.match(html, /href="index\.css\?v=/);
+  assert.match(html, /href="index\.css\?v=2\.2\.0"/);
 });
